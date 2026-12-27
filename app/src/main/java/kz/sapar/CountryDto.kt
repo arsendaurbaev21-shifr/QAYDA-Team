@@ -1,16 +1,5 @@
 package kz.sapar
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-
-// QAYDA 3.0 үлгісіндегі Country кестесі. Room елді екі әріпті кодымен таниды.
-@Entity
-data class Country(
-    @PrimaryKey val code: String,
-    val title: String, val aliases: String, val capital: String,
-    val currency: String, val languages: String, val region: String
-)
-
 // API-да кейбір елдердің астанасы немесе валютасы болмауы мүмкін.
 data class CountryDto(
     val cca2: String?,

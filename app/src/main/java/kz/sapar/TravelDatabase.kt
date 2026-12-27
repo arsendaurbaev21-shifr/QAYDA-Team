@@ -6,8 +6,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [Country::class, Trip::class, Task::class],
-    version = 1,
+    entities = [Country::class, Trip::class, Task::class, Plan::class, Expense::class],
+    version = 2,
     exportSchema = false
 )
 abstract class TravelDatabase : RoomDatabase() {
@@ -22,8 +22,8 @@ abstract class TravelDatabase : RoomDatabase() {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     TravelDatabase::class.java,
-                    "qayda-travel.db"
-                ).build().also { instance = it }
+                    if (context.getDatabasePath("qayda-travel.db").exists()) "qayda-travel.db" else "sapar.db"
+                ).addMigrations(ADD_PLANNER).build().also { instance = it }
             }
     }
 }

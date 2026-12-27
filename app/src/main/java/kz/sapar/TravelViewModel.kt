@@ -1,7 +1,6 @@
 package kz.sapar
 
 import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,15 +33,14 @@ data class TravelUiState(
 }
 
 /** CountryRepository ағындарын біріктіріп, экранға lifecycle-мен басқарылатын күй береді. */
-class TravelViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository = CountryRepository(TravelDatabase.getInstance(app).dao())
+class TravelViewModel(app: Application) : TravelModel(app) {
     private val query = MutableStateFlow("")
     private val selectedRegion = MutableStateFlow(TravelUiState.ALL_REGIONS)
     private val selectedCountry = MutableStateFlow<Country?>(null)
 
     val uiState: StateFlow<TravelUiState> = combine(
-        repository.countries,
-        repository.saved,
+        countries,
+        saved,
         query,
         selectedRegion,
         selectedCountry

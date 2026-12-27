@@ -9,17 +9,20 @@ import kotlinx.coroutines.sync.withLock
 
 enum class RefreshResult { UPDATED, EMPTY_RESPONSE, TIMEOUT, NETWORK_ERROR }
 
-class CountryRepository(private val dao: TravelDao) {
+open class ChecklistRepository(private val readTasks: (String) -> Flow<List<Task>>) {
+    fun tasks(code: String): Flow<List<Task>> = readTasks(code.trim().uppercase())
+
+    fun visible(rows: List<Task>, onlyPending: Boolean): List<Task> =
+        if (onlyPending) rows.filterNot { it.done } else rows
+
+}
+
+class CountryRepository(private val dao: TravelDao) : ChecklistRepository(dao::tasks) {
     private val lock = Mutex()
 
     // Экран желіні күтпей Room деректерін бақылайды.
     val countries = dao.countries()
     val saved = dao.saved()
-
-    fun tasks(code: String): Flow<List<Task>> = dao.tasks(code.trim().uppercase())
-
-    fun visible(rows: List<Task>, onlyPending: Boolean): List<Task> =
-        if (onlyPending) rows.filterNot { it.done } else rows
 
     // Алғашқы іске қосуда APK каталогын тек бос базаға жазамыз.
     suspend fun seedIfEmpty(loadLocal: suspend () -> List<Country>) = lock.withLock {

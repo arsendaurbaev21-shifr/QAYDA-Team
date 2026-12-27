@@ -27,15 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
+
 
 @Composable
-fun CountriesScreen(viewModel: TravelViewModel, modifier: Modifier = Modifier) {
+fun CountriesScreen(viewModel: TravelViewModel, open: (String) -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -59,7 +58,7 @@ fun CountriesScreen(viewModel: TravelViewModel, modifier: Modifier = Modifier) {
                     )
                     state.regions.forEach { region ->
                         FilterChip(selected = state.selectedRegion == region,
-                            onClick = { viewModel.selectRegion(region) }, label = { Text(region) })
+                            onClick = { viewModel.selectRegion(region) }, label = { Text(regions[region] ?: region) })
                     }
                 }
             }
@@ -77,14 +76,15 @@ fun CountriesScreen(viewModel: TravelViewModel, modifier: Modifier = Modifier) {
             title = { Text(country.title, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CountryFlag(country.code, Modifier.fillMaxWidth())
+                    CountryFlag(country, Modifier.fillMaxWidth())
                     Text("Астанасы: ${country.capital.ifBlank { "Белгісіз" }}")
                     Text("Аймағы: ${country.region.ifBlank { "Белгісіз" }}")
                     if (country.currency.isNotBlank()) Text("Валютасы: ${country.currency}")
                     if (country.languages.isNotBlank()) Text("Тілдері: ${country.languages}")
                 }
             },
-            confirmButton = { TextButton(onClick = viewModel::dismissDetails) { Text("Жабу") } }
+            confirmButton = { TextButton({ viewModel.dismissDetails(); open(country.code) }) { Text("Толығырақ") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissDetails) { Text("Жабу") } }
         )
     }
 }
@@ -96,7 +96,7 @@ private fun CountryCard(country: Country, saved: Boolean, onClick: () -> Unit) {
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CountryFlag(country.code, Modifier.size(width = 68.dp, height = 48.dp))
+            CountryFlag(country, Modifier.size(width = 68.dp, height = 48.dp))
             Column(Modifier.weight(1f)) {
                 Text(country.title, style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold)
@@ -109,8 +109,7 @@ private fun CountryCard(country: Country, saved: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CountryFlag(code: String, modifier: Modifier = Modifier) {
-    val imageUrl = "https://flagcdn.com/w320/${code.lowercase()}.png"
-    AsyncImage(model = imageUrl, contentDescription = "${code.uppercase()} елінің туы",
-        modifier = modifier.clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
+private fun CountryFlag(country: Country, modifier: Modifier = Modifier) {
+    Text(country.flag(),
+        modifier = modifier, style = MaterialTheme.typography.headlineMedium)
 }

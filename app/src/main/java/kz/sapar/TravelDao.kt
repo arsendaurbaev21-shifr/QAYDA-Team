@@ -5,6 +5,31 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TravelDao {
+    // Бетбелгі алынғанда да жоспар мен шығынды сақтаймыз.
+    @Query("SELECT * FROM Plan ORDER BY start")
+    fun plans(): Flow<List<Plan>>
+
+    @Query("SELECT * FROM Expense ORDER BY id DESC")
+    fun expenses(): Flow<List<Expense>>
+
+    @Upsert suspend fun putPlan(plan: Plan)
+    @Upsert suspend fun putExpense(expense: Expense)
+    @Delete suspend fun removeExpense(expense: Expense)
+
+    // Жоспар мен бетбелгі бір транзакцияда жазылады.
+    @Transaction
+    suspend fun schedule(plan: Plan) {
+        save(Trip(plan.code))
+        putPlan(plan)
+    }
+
+    @Transaction
+    suspend fun spend(expense: Expense) {
+        save(Trip(expense.code))
+        putExpense(expense)
+    }
+
+
     // Flow кесте өзгерген сайын жаңа тізім береді.
     @Query("SELECT * FROM Country ORDER BY title")
     fun countries(): Flow<List<Country>>

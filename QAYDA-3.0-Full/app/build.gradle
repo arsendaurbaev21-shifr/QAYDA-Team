@@ -1,0 +1,32 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'com.google.devtools.ksp'
+
+android {
+    namespace = 'kz.sapar'
+    compileSdk = 37
+    defaultConfig {
+        applicationId = 'kz.sapar'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 5
+        versionName = '3.0'
+    }
+    buildFeatures { compose = true }
+}
+dependencies {
+    // Жадты тексеру кітапханасы тек debug нұсқасына қосылады.
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.1'
+    implementation 'androidx.compose.material3:material3:1.3.1'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+    implementation 'androidx.room:room-runtime:2.8.5'
+    ksp 'androidx.room:room-compiler:2.8.5'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    testImplementation 'junit:junit:4.13.2'
+    implementation 'androidx.compose.material:material:1.10.4'
+    implementation 'androidx.compose.ui:ui:1.10.4'
+    implementation 'androidx.core:core-ktx:1.19.1'
+}
+

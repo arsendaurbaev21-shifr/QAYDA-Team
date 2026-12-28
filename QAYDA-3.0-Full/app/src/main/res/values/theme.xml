@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">QAYDA</string>
+    <color name="launch_bg">#1C1748</color>
+    <style name="QaydaBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/launch_bg</item>
+        <item name="android:statusBarColor">@color/launch_bg</item>
+        <item name="android:navigationBarColor">@color/launch_bg</item>
+    </style>
+    <style name="QaydaLaunch" parent="QaydaBase">
+        <item name="android:windowBackground">@drawable/qayda_launch</item>
+    </style>
+</resources>
